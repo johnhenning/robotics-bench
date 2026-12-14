@@ -6,8 +6,7 @@ from math import isfinite
 from pathlib import Path
 
 
-def _percentile(values: list[float], p: float) -> float:
-    ordered = sorted(values)
+def _percentile(ordered: list[float], p: float) -> float:
     pos = (len(ordered) - 1) * p
     i = int(pos)
     return ordered[i] + (ordered[min(i + 1, len(ordered) - 1)] - ordered[i]) * (pos - i)
@@ -40,9 +39,10 @@ def summarize(rows: Iterable[tuple[float, float, float]]) -> dict[str, float]:
         latency.append((finish - release) * 1000)
     result: dict[str, float] = {"deadlines": len(trace) - 1, "missed": missed, "longest": longest}
     for key, values in [("dispatch", start_lag), ("service", execution), ("ready", latency)]:
+        values.sort()
         for p in (50, 95, 99):
             result[f"{key}_p{p}_ms"] = _percentile(values, p / 100)
-        result[f"{key}_max_ms"] = max(values)
+        result[f"{key}_max_ms"] = values[-1]
     return result
 
 

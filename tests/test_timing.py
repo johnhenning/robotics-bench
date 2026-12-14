@@ -12,6 +12,9 @@ def test_boundary_and_backlog(tmp_path: Path) -> None:
     assert (result["missed"], result["deadlines"], result["longest"]) == (2, 3, 2)
     assert result["dispatch_max_ms"] == 1000
     assert result["ready_max_ms"] == 3000
+    assert result["ready_p50_ms"] == pytest.approx(1050)
+    assert result["ready_p95_ms"] == pytest.approx(2715)
+    assert result["ready_p99_ms"] == pytest.approx(2943)
 
 
 def test_bad_traces() -> None:
