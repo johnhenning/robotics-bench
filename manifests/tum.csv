@@ -1,0 +1,3 @@
+dataset,sequence_id,release_id,relative_path,size_bytes,sha256,source_url
+tum_rgbd,freiburg1_xyz,freiburg1,freiburg1_xyz.tgz,448204271,a0236d97b8c30cd93b653656d2b6c293ff7c982a4130ef2a1a8beecdb124ef98,https://webshare.cvg.cit.tum.de/g/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_xyz.tgz
+tum_rgbd,freiburg1_desk,freiburg1,freiburg1_desk.tgz,344011403,e983d6830916e66dc4a46a71368046b149b283de87769690e7aa4e0b9483530c,https://webshare.cvg.cit.tum.de/g/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_desk.tgz
