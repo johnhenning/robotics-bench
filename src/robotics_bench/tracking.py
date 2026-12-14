@@ -18,6 +18,11 @@ OUTCOMES = {"goal", "timeout", "contact"}
 
 def summarize(path: Path) -> dict[str, Any]:
     """Validate navigation trials and export only a fixed set of scalar fields."""
+    return load_trial(path)[1]
+
+
+def load_trial(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Validate and identify the same input bytes used for detailed trace inspection."""
     raw = path.read_bytes()
     record = json.loads(raw)
     if not isinstance(record, dict):
@@ -85,7 +90,7 @@ def summarize(path: Path) -> dict[str, Any]:
     run_id = frames[0].get("run_id")
     if isinstance(run_id, str) and re.fullmatch("[a-f0-9]{24}", run_id):
         config["run_id"] = run_id
-    return dict(config=config, metrics=metrics)
+    return record, dict(config=config, metrics=metrics)
 
 
 def export(paths: list[Path], output: Path, *, wandb: bool = False, mlflow: bool = False) -> Path:
