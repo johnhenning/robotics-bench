@@ -57,3 +57,42 @@ authenticated resources and query strings are unsupported. Use the official
 provider workflow and verify the resulting file locally for gated sources.
 No extraction or model input selection occurs. Keep reference data separate
 from sensor inputs when preparing trials.
+
+## Offline navigation comparisons
+
+Use complete JSON trials from `robotics-lab/examples/navigation.py`. Browser
+snapshot files have a different schema. Supply a new output directory and
+one or more distinct logs. The default writes only `comparison.json` and
+does not import tracking SDKs.
+
+```sh
+uv run --locked python -m robotics_bench.tracking reports/comparison \
+  ../robotics-lab/reports/run-01/changed-41.json \
+  ../robotics-lab/reports/run-01/traffic-41.json
+```
+
+Each row includes the input SHA-256, scenario, seed, outcome, pacing,
+and available controller and run identifiers. Only selected summary
+metrics are exported. Position RMSE, goal error and clearance are metres.
+Timing percentiles are milliseconds. Deadline counts and release-to-ready
+latency appear only for paced trials. Compare like scenarios and pacing
+for regressions. These values come from the recorded summary.
+
+To use either backend, include its matching uv extra and CLI flag.
+For both together, run the following command.
+
+```sh
+uv run --locked --extra wandb --extra mlflow python -m robotics_bench.tracking \
+  reports/tracked ../robotics-lab/reports/run-01/*.json --wandb --mlflow
+```
+
+The [W&B SDK](https://docs.wandb.ai/models/ref/python/functions/init)
+runs in offline mode with a local helper process. It writes under
+`wandb/wandb/offline-run-*` in the output directory.
+MLflow uses a local SQLite database at `mlflow/runs.db` with
+[telemetry disabled](https://mlflow.org/docs/latest/community/usage-tracking/).
+Each backend runs with a fresh home directory and an explicit environment.
+No authentication, tracking server or sync command is needed. Treat all
+SDK files as private, including logs and installed-package metadata.
+If a backend fails, the comparison and partial local exports may remain.
+Retry with a fresh output directory.
