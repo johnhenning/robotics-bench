@@ -27,7 +27,8 @@ Use robotics_bench.timing.read_slam on a run's release.csv. It scores
 each pose against the next release, including equality as a miss, and
 omits the unbounded tail from the count. All callbacks contribute to the
 percentiles. Dispatch includes queued work and wakeup delay. Service is
-callback entry through online pose availability. The older deadlines()
+callback entry through online pose availability. The package exports
+`robotics_bench.timing.deadlines` as `robotics_bench.deadlines`. This
 function uses a fixed inclusive budget. Keep these conventions separate.
 
 ## Archive manifests
