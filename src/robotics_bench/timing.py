@@ -52,3 +52,21 @@ def read_slam(path: Path) -> dict[str, float]:
             (float(row["release_s"]), float(row["callback_start_s"]), float(row["online_ready_s"]))
             for row in csv.DictReader(source)
         )
+
+
+def deadlines(ages_ms: Iterable[float | None], budget_ms: float) -> dict[str, int]:
+    """Score ages in milliseconds. Missing estimates are late, equality is on time."""
+    if not isfinite(budget_ms) or budget_ms <= 0:
+        raise ValueError("Invalid budget")
+    total = late = streak = longest = 0
+    for age in ages_ms:
+        if age is not None and (not isfinite(age) or age < 0):
+            raise ValueError("Invalid age")
+        total += 1
+        if age is None or age > budget_ms:
+            late += 1
+            streak += 1
+            longest = max(streak, longest)
+        else:
+            streak = 0
+    return dict(total=total, late=late, longest=longest)
