@@ -96,3 +96,28 @@ No authentication, tracking server or sync command is needed. Treat all
 SDK files as private, including logs and installed-package metadata.
 If a backend fails, the comparison and partial local exports may remain.
 Retry with a fresh output directory.
+
+## Trace deadline misses
+
+Inspect one or more paced, single-lane navigation logs without a tracking SDK.
+
+```sh
+uv run --locked python -m robotics_bench.trace_tail ../robotics-lab/reports/run-01/*.json
+```
+
+The JSON array follows input order and identifies each log by SHA-256.
+Each report lists all misses and reported callback budget overruns, ordered
+by ascending deadline slack. Add `--top 5` to select the five smallest
+margins per trial across all ticks, including on-time samples. Counts always
+cover the full trace. The CLI checks timing order, frame alignment, reported
+miss flags and totals. It rejects dropped events because a dropped callback
+has no corresponding navigation frame.
+
+- Response equals dispatch delay plus callback duration.
+- Callback duration equals the sum of named stages plus unaccounted time.
+  This residual includes work outside the instrumented handler. For logs
+  without stage timings the entire callback is unaccounted.
+- Zero or negative slack means a miss. An overrun can still finish on time.
+- `largest` identifies the largest of dispatch delay, individual stages and
+  the residual. These are wall times. Scheduling stalls can inflate any
+  interval, so profile repeatable outliers before assigning a root cause.
