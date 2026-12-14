@@ -122,3 +122,24 @@ has no corresponding navigation frame.
 - `largest` identifies the largest of dispatch delay, individual stages and
   the residual. These are wall times. Scheduling stalls can inflate any
   interval, so profile repeatable outliers before assigning a root cause.
+
+## Compare sensor queue policies
+
+```sh
+uv run --locked robotics-bench methods
+uv run --locked robotics-bench run --method latest --seed 41
+uv run --locked robotics-bench compare --methods fifo latest drop-stale --seed 41
+```
+
+A simulated serial worker takes 10–30 ms per frame, with an independent
+10% chance of an extra 80 ms stall. Every policy sees the same seeded costs.
+FIFO processes every frame. Latest replaces waiting frames when a newer
+frame arrives. Drop-stale discards a waiting frame once its age reaches
+the budget. No policy interrupts a running job.
+
+Pass a JSON file via `--config` with `samples` (default 300), `period_ms`
+(33) or `budget_ms` (50). Each is an integer from 1 through 10000.
+The fixed budget includes equality at completion. Drops count as late,
+including in the longest streak. The latency percentiles use completed
+frames only. Compare on-time fraction, drops and busy time together.
+These are simulated service times, independent of the CLI's wall time.
