@@ -22,3 +22,5 @@ jobs:
       - run: uv run --no-sync pyrefly check
       - run: uv run --no-sync pytest -q
       - run: uv build --wheel
+      - name: Exercise offline tracking SDKs
+        run: uv run --locked --extra wandb --extra mlflow pytest -q tests/test_tracking.py
